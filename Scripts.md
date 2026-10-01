@@ -1,8 +1,9 @@
 This page contains the R Studio scripts I used in my work. 
 
-*Packaginator*
+## **Packaginator**
 
-` # packaginator: a script that installs/loads all dependencies via pacman
+```
+# packaginator: a script that installs/loads all dependencies via pacman
 
 # first check if pacman itself is installed
 if (!requireNamespace("pacman", quietly = TRUE)) {
@@ -30,12 +31,15 @@ if (file.exists(dependencies_file)) {
   pacman::p_load(char = packages)
 } else {
   stop(paste("packages.txt not found :("))
-} `
+}
+```
 
-*Data Collection*
+## Data Collection
 
-join_streets_outcomes.R
 
+### join_streets_outcomes.R
+
+```
 ` # a script to join reported instances of crime (found in the -street csvs) with their outcomes in a single dataframe (-outcomes csvs)
 
 library(readr)
@@ -60,11 +64,13 @@ crimes_with_outcomes <- street_df %>%
     outcomes_df %>% select(`Crime ID`, Outcome = `Outcome type`),
     by = "Crime ID",
     relationship = "many-to-many"
-  ) `
+  )
+```
 
-refine_police_data.R
+### refine_police_data.R
 
-` # A script for extracting the relevant csv files from the police data archive
+```
+# A script for extracting the relevant csv files from the police data archive
 
 library(fs) 
 
@@ -93,4 +99,5 @@ manchester_files <- list.files(
 # Copy these over to the new folder
 file.copy(from = manchester_files, to = dest_dir, overwrite = TRUE)
 
-message("Success! I put ", length(manchester_files), " files into: ", dest_dir, ". ") `
+message("Success! I put ", length(manchester_files), " files into: ", dest_dir, ". ")
+```
