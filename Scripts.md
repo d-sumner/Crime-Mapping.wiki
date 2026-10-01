@@ -1,0 +1,96 @@
+This page contains the R Studio scripts I used in my work. 
+
+*Packaginator*
+
+`# packaginator: a script that installs/loads all dependencies via pacman
+
+# first check if pacman itself is installed
+if (!requireNamespace("pacman", quietly = TRUE)) {
+  
+  # if it isn't, ask the user for permission to install it
+    if (interactive()) {
+        user_response <- utils::askYesNo("The pacman package is not installed. May I install it now?")
+      
+        if (isTRUE(user_response)) {
+          message("Installing 'pacman'...")
+          install.packages("pacman")
+          library(pacman)
+        } else {
+          stop("If you get any dependency errors then come back and say yes. ")
+      }
+    }
+}
+
+# feed pacman a dependencies list from a handy .txt file
+dependencies_file <- "packages.txt"
+if (file.exists(dependencies_file)) {
+  packages <- readLines(dependencies_file)
+  
+# unleash packaginator !!
+  pacman::p_load(char = packages)
+} else {
+  stop(paste("packages.txt not found :("))
+}`
+
+*Data Collection*
+
+join_streets_outcomes.R
+
+`# a script to join reported instances of crime (found in the -street csvs) with their outcomes in a single dataframe (-outcomes csvs)
+
+library(readr)
+library(dplyr)
+library(purrr)
+library(fs)
+
+# define the target directory
+manchester_dir <- file.path("data", "manchester_csvs")
+
+# load all the -street csvs into a single dataframe
+street_df <- dir_ls(manchester_dir, glob = "*street.csv") %>% 
+  map_dfr(read_csv, show_col_types = FALSE)
+
+# do the same for the -outcome csvs
+outcomes_df <- dir_ls(manchester_dir, glob = "*outcomes.csv") %>% 
+  map_dfr(read_csv, show_col_types = FALSE)
+
+# match them on the basis of the crime id column
+crimes_with_outcomes <- street_df %>%
+  left_join(
+    outcomes_df %>% select(`Crime ID`, Outcome = `Outcome type`),
+    by = "Crime ID",
+    relationship = "many-to-many"
+  )`
+
+refine_police_data.R
+
+`# A script for extracting the relevant csv files from the police data archive
+
+library(fs) 
+
+# Define folder paths relative to the current RStudio workspace
+base_dir <- file.path("data", "police_data")
+dest_dir <- file.path("data", "manchester_csvs")
+
+# Create destination folder if it isn't already there
+if (!dir.exists(dest_dir)) dir.create(dest_dir, recursive = TRUE)
+
+# Map out all the subfolders inside data/police_data
+all_folders <- list.dirs(base_dir, full.names = TRUE, recursive = FALSE)
+
+# Whittle all_folders down to folders between 2018-06 and 2019-06
+target_folders <- all_folders[
+  basename(all_folders) >= "2018-06" & basename(all_folders) <= "2019-05"
+]
+
+# Narrow those down further to only the ones that mention "manchester" in the filename
+manchester_files <- list.files(
+  path = target_folders,
+  pattern = "(?i)manchester.*\\.csv$",
+  full.names = TRUE
+)
+
+# Copy these over to the new folder
+file.copy(from = manchester_files, to = dest_dir, overwrite = TRUE)
+
+message("Success! I put ", length(manchester_files), " files into: ", dest_dir, ". ")`
