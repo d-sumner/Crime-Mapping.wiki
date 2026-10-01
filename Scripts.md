@@ -2,6 +2,10 @@ This page contains the R Studio scripts I used in my work.
 
 ## **Packaginator**
 
+- After using Linux I hate dependencies with a passion. As such, I wanted to spend as little time dealing with them as possible.
+
+- I developed a simple script called Packaginator which automates the dependencies process. It installs pacman if necessary (pending user approval) and then reads from a dependencies list stored in the workspace as a plaintext file. This meant that as new packages were introduced to the pipeline, I simply had to update a single text file.
+
 ```
 # packaginator: a script that installs/loads all dependencies via pacman
 
